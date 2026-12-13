@@ -3,286 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Omran Pi Market</title>
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <title>اختبار Omran Pi Market</title>
   <style>
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #140e24;
-      color: #ffffff;
-      margin: 0;
-      padding: 16px;
-      line-height: 1.6;
-    }
-
-    .box {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      background: #22173d;
-      padding: 14px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    button {
-      background: #f59e0b;
-      color: #111827;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button.secondary {
-      background: #7c3aed;
-      color: #ffffff;
-    }
-
-    #log-box {
-      background: #2b1d4a;
-      border: 1px solid #a78bfa;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 16px;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: #22173d;
-      border: 1px solid #4c357c;
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .card h3 {
-      margin: 0 0 6px;
-      font-size: 17px;
-    }
-
-    .card p {
-      margin: 0 0 10px;
-      font-size: 14px;
-      color: #ddd6fe;
-    }
-
-    .price {
-      font-weight: bold;
-      color: #34d399;
-      margin-bottom: 10px;
-    }
-
-    .cart {
-      background: #22173d;
-      border: 1px solid #4c357c;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    a {
-      color: #fbbf24;
-    }
+    body { font-family: Tahoma, Arial, sans-serif; background: #140e24; color: #fff; padding: 16px; }
+    .msg { background: #2b1d4a; border: 1px solid #a78bfa; padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+    .item { background: #22173d; border: 1px solid #4c357c; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+    button { background: #f59e0b; color: #111; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-left: 6px; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="topbar">
-      <div>
-        <strong>Omran Pi Market</strong>
-        <div id="mode-text" style="font-size:13px; color:#ddd6fe;">الوضع: Testnet (Sandbox)</div>
-      </div>
-      <div>
-        <button type="button" class="secondary" onclick="testPiLogin()">دخول Pi</button>
-        <button type="button" onclick="checkSdkStatus()">فحص SDK</button>
-      </div>
-    </div>
-
-    <div id="log-box">حالة النظام: جاهز. اضغط "فحص SDK" أو "دخول Pi" أو "شراء" لعرض أي نتيجة أو خطأ هنا.</div>
-
-    <h2>المنتجات</h2>
-    <div class="grid" id="products-list"></div>
-
-    <div class="cart">
-      <h3>السلة (<span id="cart-count">0</span>) — الإجمالي: <span id="cart-total">0.00</span> Pi</h3>
-      <div id="cart-items" style="margin-bottom:10px; font-size:14px;">السلة فارغة.</div>
-      <button type="button" onclick="payCart()">إتمام الدفع بـ Pi</button>
-      <button type="button" class="secondary" onclick="clearCart()">تفريغ السلة</button>
-    </div>
-
-    <div>
-      <a href="./privacy-policy.html">سياسة الخصوصية</a>
-    </div>
+  <h2>Omran Pi Market — اختبار سريع</h2>
+  <div id="msg" class="msg">النتيجة ستظهر هنا عند الضغط على أي زر.</div>
+  <div id="list"></div>
+  <div class="item">
+    <strong>السلة: <span id="count">0</span></strong> — الإجمالي: <strong id="total">0</strong> Pi
+    <button type="button" onclick="payTest()">اختبار دفع</button>
+    <button type="button" onclick="resetCart()">تصفير</button>
   </div>
-
   <script>
-    var USE_SANDBOX = true;
-
-    var products = [
-      { id: 1, name: "عرض توفير 1", price: 1, desc: "منتج تجريبي بقيمة 1 Pi" },
-      { id: 2, name: "سماعة لاسلكية", price: 2, desc: "منتج إلكتروني بقيمة 2 Pi" },
-      { id: 3, name: "ساعة ذكية", price: 3, desc: "منتج إلكتروني بقيمة 3 Pi" },
-      { id: 4, name: "باقة خدمات", price: 1.5, desc: "خدمة بقيمة 1.5 Pi" }
+    var items = [
+      { id: 1, name: "منتج 1", price: 1 },
+      { id: 2, name: "منتج 2", price: 2 }
     ];
+    var count = 0;
+    var total = 0;
 
-    var cart = [];
+    function show(t) {
+      document.getElementById("msg").textContent = t;
+    }
 
-    function logMsg(text) {
-      var el = document.getElementById("log-box");
-      if (el) {
-        el.textContent = text;
+    function draw() {
+      var h = "";
+      for (var i = 0; i < items.length; i++) {
+        h += '<div class="item"><strong>' + items[i].name + '</strong> — ' + items[i].price + ' Pi<br><br>' +
+          '<button type="button" onclick="add(' + items[i].price + ', \'' + items[i].name + '\')">إضافة</button></div>';
       }
+      document.getElementById("list").innerHTML = h;
     }
 
-    function initSdk() {
-      var modeEl = document.getElementById("mode-text");
-      if (modeEl) {
-        modeEl.textContent = USE_SANDBOX ? "الوضع: Testnet (Sandbox)" : "الوضع: Mainnet";
-      }
-      try {
-        if (window.Pi && typeof window.Pi.init === "function") {
-          window.Pi.init({ version: "2.0", sandbox: USE_SANDBOX });
-          logMsg("تم تحميل Pi.init بنجاح. الرابط الحالي: " + window.location.href);
-        } else {
-          logMsg("تنبيه: window.Pi غير متاح في هذا المتصفح حالياً. الرابط: " + window.location.href);
-        }
-      } catch (e) {
-        logMsg("خطأ أثناء Pi.init: " + (e && e.message ? e.message : String(e)));
-      }
+    function add(p, n) {
+      count += 1;
+      total += p;
+      document.getElementById("count").textContent = count;
+      document.getElementById("total").textContent = total;
+      show("تمت إضافة " + n + " (" + p + " Pi). العدد الآن: " + count);
     }
 
-    function checkSdkStatus() {
-      var hasPi = Boolean(window.Pi);
-      var hasInit = Boolean(window.Pi && typeof window.Pi.init === "function");
-      var hasAuth = Boolean(window.Pi && typeof window.Pi.authenticate === "function");
-      var hasPay = Boolean(window.Pi && typeof window.Pi.createPayment === "function");
-      logMsg(
-        "فحص Pi SDK:\n" +
-        "- الرابط: " + window.location.href + "\n" +
-        "- المتصفح: " + navigator.userAgent + "\n" +
-        "- window.Pi موجود: " + hasPi + "\n" +
-        "- Pi.init: " + hasInit + "\n" +
-        "- Pi.authenticate: " + hasAuth + "\n" +
-        "- Pi.createPayment: " + hasPay
-      );
-    }
-
-    function renderProducts() {
-      var container = document.getElementById("products-list");
-      var html = "";
-      for (var i = 0; i < products.length; i++) {
-        var p = products[i];
-        html +=
-          '<div class="card">' +
-            "<h3>" + p.name + "</h3>" +
-            "<p>" + p.desc + "</p>" +
-            '<div class="price">' + p.price.toFixed(2) + " Pi</div>" +
-            '<button type="button" onclick="addToCart(' + p.id + ')">إضافة للسلة</button> ' +
-            '<button type="button" class="secondary" onclick="quickBuy(' + p.id + ')">شراء الآن</button>' +
-          "</div>";
-      }
-      container.innerHTML = html;
-    }
-
-    function addToCart(id) {
-      for (var i = 0; i < products.length; i++) {
-        if (products[i].id === id) {
-          cart.push(products[i]);
-          renderCart();
-          logMsg('تمت إضافة "' + products[i].name + '" إلى السلة.');
-          return;
-        }
-      }
-    }
-
-    function clearCart() {
-      cart = [];
-      renderCart();
-      logMsg("تم تفريغ السلة.");
-    }
-
-    function renderCart() {
-      var countEl = document.getElementById("cart-count");
-      var totalEl = document.getElementById("cart-total");
-      var itemsEl = document.getElementById("cart-items");
-      var sum = 0;
-      var names = [];
-
-      for (var i = 0; i < cart.length; i++) {
-        sum += cart[i].price;
-        names.push(cart[i].name + " (" + cart[i].price.toFixed(2) + " Pi)");
-      }
-
-      countEl.textContent = String(cart.length);
-      totalEl.textContent = sum.toFixed(2);
-      itemsEl.textContent = cart.length === 0 ? "السلة فارغة." : names.join(" ، ");
-    }
-
-    function testPiLogin() {
-      if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-        logMsg("خطأ: Pi.authenticate غير متاح. تأكد من فتح الصفحة داخل Pi Browser.");
+    function payTest() {
+      if (total <= 0) {
+        show("أضف منتجاً أولاً قبل اختبار الدفع.");
         return;
       }
-      logMsg("جاري طلب تسجيل الدخول بـ Pi...");
-      window.Pi.authenticate(["username", "payments"], function (incompletePayment) {
-        logMsg("يوجد دفع سابق غير مكتمل: " + JSON.stringify(incompletePayment));
-      })
-        .then(function (auth) {
-          var uname = auth && auth.user && auth.user.username ? auth.user.username : "مستخدم";
-          logMsg("نجح تسجيل الدخول بـ Pi! اسم المستخدم: " + uname);
-        })
-        .catch(function (err) {
-          logMsg("فشل تسجيل الدخول بـ Pi: " + (err && err.message ? err.message : JSON.stringify(err)));
-        });
+      show("الزر شغال! جاهز لإرسال طلب بقيمة " + total + " Pi.");
     }
 
-    function quickBuy(id) {
-      cart = [];
-      addToCart(id);
-      payCart();
+    function resetCart() {
+      count = 0;
+      total = 0;
+      document.getElementById("count").textContent = "0";
+      document.getElementById("total").textContent = "0";
+      show("تم تصفير السلة.");
     }
 
-    function postApi(endpoint, bodyObj, cb) {
-      fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bodyObj)
-      })
-        .then(function (res) {
-          return res.text().then(function (txt) {
-            return { ok: res.ok, status: res.status, text: txt };
-          });
-        })
-        .then(function (result) {
-          cb(null, result);
-        })
-        .catch(function (err) {
-          cb(err, null);
-        });
-    }
-
-    function payCart() {
-      var total = 0;
-      for (var i = 0; i < cart.length; i++) {
-        total += cart[i].price;
-      }
-      if (total <= 0) {
-        logMsg("السلة فارغة. أضف منتجاً أولاً أو اضغط شراء الآن.");
-        
+    draw();
+  </script>
+</body>
+</html>
