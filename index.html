@@ -3,85 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Omran Pi Market</title>
+  <title>Omran Pi Market — متجر عروض وخصومات Pi</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
+    :root {
+      --bg: #110b20;
+      --surface: #1d1336;
+      --surface-2: #271947;
+      --border: #472f7d;
+      --text: #ffffff;
+      --muted: #d6ccf2;
+      --accent: #f59e0b;
+      --accent-2: #7c3aed;
+      --success: #34d399;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #140e24;
-      color: #ffffff;
       margin: 0;
-      padding: 16px;
-      line-height: 1.6;
+      font-family: Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #2b1854 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* شريط إعلاني متحرك */
+    .ticker-wrap {
+      background: linear-gradient(90deg, #d97706, #f59e0b, #ea580c);
+      color: #111827;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 8px 0;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-right: 100%;
+      animation: marquee 22s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(100%); }
     }
 
     .container {
-      max-width: 920px;
+      max-width: 1020px;
       margin: 0 auto;
+      padding: 16px;
     }
 
-    .topbar {
-      background: #22173d;
-      border: 1px solid #4c357c;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
+    /* الهيدر العلوي */
+    .header {
+      background: rgba(29, 19, 54, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     }
 
-    .actions {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .user-chip {
+      font-size: 13px;
+      color: var(--success);
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
 
     button {
-      background: #f59e0b;
-      color: #111827;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button.secondary {
-      background: #7c3aed;
-      color: #ffffff;
-    }
-
-    button.danger {
-      background: #374151;
-      color: #ffffff;
-    }
-
-    #status-box {
-      background: #2b1d4a;
-      border: 1px solid #a78bfa;
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 18px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .btn-purple {
+      background: var(--accent-2);
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: #332359;
+      color: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    /* لوحة إعلانية رئيسية */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(245, 158, 11, 0.18));
+      border: 1px solid #6d4aff;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .hero-banner p {
+      margin: 0 0 14px;
+      color: var(--muted);
       font-size: 14px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-card {
+      background: rgba(17, 11, 32, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 16px;
+      color: var(--success);
+    }
+
+    /* صندوق الحالة والأخطاء */
+    #status-box {
+      background: var(--surface-2);
+      border: 1px solid #8b5cf6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
+    /* التبويبات */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    /* شبكة المنتجات */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .card {
-      background: #22173d;
-      border: 1px solid #4c357c;
-      border-radius: 12px;
-      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .discount-pill {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cat-text {
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .card h3 {
@@ -90,76 +288,203 @@
     }
 
     .card p {
-      margin: 0 0 10px;
-      color: #ddd6fe;
-      font-size: 14px;
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
     }
 
-    .price {
-      color: #34d399;
+    .price-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-now {
+      font-size: 18px;
       font-weight: bold;
-      margin-bottom: 10px;
+      color: var(--success);
     }
 
-    .cart {
-      background: #22173d;
-      border: 1px solid #4c357c;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
+    .price-old {
+      font-size: 13px;
+      color: #9ca3af;
+      text-decoration: line-through;
     }
 
-    a {
+    /* السلة */
+    .cart-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .cart-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .cart-list {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    .footer a {
       color: #fbbf24;
+      text-decoration: none;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div>
-        <strong>Omran Pi Market</strong>
-        <div id="env-label" style="font-size:13px; color:#ddd6fe;">الوضع: Testnet (Sandbox)</div>
-        <div id="user-label" style="font-size:13px; color:#34d399;">المستخدم: غير مسجل دخول</div>
-      </div>
-      <div class="actions">
-        <button type="button" class="secondary" onclick="loginWithPi()">دخول Pi</button>
-        <button type="button" onclick="inspectSdk()">فحص SDK</button>
-      </div>
-    </div>
-
-    <div id="status-box">حالة النظام: جاهز. اضغط "فحص SDK" أو "دخول Pi" أو "شراء الآن" لعرض النتيجة أو أي خطأ هنا.</div>
-
-    <h2>المنتجات</h2>
-    <div id="products-grid" class="grid"></div>
-
-    <div class="cart">
-      <h3>السلة (<span id="cart-count">0</span>) — الإجمالي: <span id="cart-total">0.00</span> Pi</h3>
-      <div id="cart-summary" style="margin-bottom:12px; font-size:14px; color:#ddd6fe;">السلة فارغة.</div>
-      <div class="actions">
-        <button type="button" onclick="checkoutWithPi()">إتمام الدفع بـ Pi</button>
-        <button type="button" class="danger" onclick="clearCart()">تفريغ السلة</button>
-      </div>
-    </div>
-
-    <div>
-      <a href="./privacy-policy.html">سياسة الخصوصية</a>
+  <!-- شريط إعلاني متحرك -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      ⚡ عروض وخصومات حصرية داخل Omran Pi Market • وفّر حتى 35% على الباقات والمنتجات المختارة • دفع سريع وآمن بعملة Pi عبر Pi Browser • عروض محدودة لفترة قصيرة ⚡
     </div>
   </div>
 
+  <div class="container">
+    <!-- الهيدر -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-badge">π</div>
+        <div>
+          <h1 class="brand-title">Omran Pi Market</h1>
+          <div id="mode-sub" class="brand-sub">الوضع: Testnet (Sandbox) • عروض وخصومات فورية</div>
+          <div id="user-chip" class="user-chip">الحساب: غير مسجل دخول</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-purple" onclick="loginWithPi()">دخول Pi</button>
+        <button type="button" class="btn-gold" onclick="inspectSdk()">فحص SDK</button>
+      </div>
+    </header>
+
+    <!-- لوحة إعلانية للعروض والخصومات -->
+    <section class="hero-banner">
+      <span class="tag">🔥 لوحة العروض والخصومات اليومية</span>
+      <h2>عروض قوية وخصومات حقيقية داخل Omran Pi Market</h2>
+      <p>
+        اختَر عرضك المفضل واستفد من الخصومات المباشرة والدفع الفوري بعملة Pi مع ربط كامل بالسيرفر عبر <strong>/api/approve</strong> و<strong>/api/complete</strong>.
+      </p>
+      <div class="btn-row">
+        <button type="button" class="btn-gold" onclick="quickBuyById(1)">اقتنص عرض التوفير (خصم 35%)</button>
+        <button type="button" class="btn-dark" onclick="filterCategory('offers')">عرض العروض والخصومات</button>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-card">
+          إجمالي التوفير في السلة
+          <strong id="saved-total">0.00 Pi</strong>
+        </div>
+        <div class="stat-card">
+          عدد المنتجات في السلة
+          <strong id="stat-count">0</strong>
+        </div>
+        <div class="stat-card">
+          الإجمالي المطلوب للدفع
+          <strong id="stat-total">0.00 Pi</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- صندوق الحالة وعرض الأخطاء -->
+    <div id="status-box">حالة النظام: جاهز. اضغط "دخول Pi" أو "فحص SDK" أو "شراء الآن" لعرض النتيجة أو أي خطأ هنا.</div>
+
+    <!-- المنتجات والتبويبات -->
+    <div class="section-head">
+      <h2>المنتجات والعروض المتاحة</h2>
+      <div class="tabs">
+        <button type="button" id="tab-all" class="btn-dark tab-btn active" onclick="filterCategory('all')">الكل</button>
+        <button type="button" id="tab-offers" class="btn-dark tab-btn" onclick="filterCategory('offers')">عروض وخصومات</button>
+        <button type="button" id="tab-electronics" class="btn-dark tab-btn" onclick="filterCategory('electronics')">إلكترونيات</button>
+        <button type="button" id="tab-services" class="btn-dark tab-btn" onclick="filterCategory('services')">خدمات وباقات</button>
+      </div>
+    </div>
+
+    <div id="products-grid" class="grid"></div>
+
+    <!-- سلة الشراء -->
+    <section class="cart-box">
+      <h3>سلة المشتريات (<span id="cart-count">0</span>) — الإجمالي: <span id="cart-total">0.00</span> Pi</h3>
+      <div id="cart-list" class="cart-list">السلة فارغة حالياً.</div>
+      <div class="btn-row">
+        <button type="button" class="btn-gold" onclick="checkoutWithPi()">إتمام الشراء بـ Pi</button>
+        <button type="button" class="btn-dark" onclick="clearCart()">تفريغ السلة</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Omran Pi Market — متجر رقمي متكامل</span>
+      <a href="./privacy-policy.html">سياسة الخصوصية</a>
+    </footer>
+  </div>
+
   <script>
-    // اجعلها true لاختبار Testnet، وغيّرها إلى false عند التشغيل الفعلي على Mainnet
+    // اجعلها true لاختبار Testnet، واجعلها false عند التشغيل الفعلي على Mainnet
     var USE_SANDBOX = true;
     var APPROVE_URL = "/api/approve";
     var COMPLETE_URL = "/api/complete";
 
     var products = [
-      { id: 1, name: "عرض توفير 1", price: 1, desc: "منتج تجريبي بقيمة 1 Pi", plan: "offer_1" },
-      { id: 2, name: "سماعة لاسلكية", price: 2, desc: "منتج إلكتروني بقيمة 2 Pi", plan: "earbuds" },
-      { id: 3, name: "ساعة ذكية", price: 3, desc: "منتج إلكتروني بقيمة 3 Pi", plan: "smartwatch" },
-      { id: 4, name: "باقة خدمات", price: 1.5, desc: "خدمة بقيمة 1.5 Pi", plan: "service_pack" }
+      {
+        id: 1,
+        name: "باقة التوفير الذهبية",
+        category: "offers",
+        catLabel: "عروض وخصومات",
+        badge: "خصم 35%",
+        price: 1.0,
+        oldPrice: 1.5,
+        desc: "عرض خاص بخصم فوري على الباقة المختارة بقيمة 1.00 Pi فقط.",
+        plan: "gold_offer"
+      },
+      {
+        id: 2,
+        name: "سماعة لاسلكية برو",
+        category: "electronics",
+        catLabel: "إلكترونيات",
+        badge: "خصم 20%",
+        price: 2.0,
+        oldPrice: 2.5,
+        desc: "صوت نقي واستخدام مريح مع عرض خصم خاص داخل المتجر.",
+        plan: "wireless_pro"
+      },
+      {
+        id: 3,
+        name: "ساعة ذكية رياضية",
+        category: "electronics",
+        catLabel: "إلكترونيات",
+        badge: "خصم 25%",
+        price: 3.0,
+        oldPrice: 4.0,
+        desc: "متابعة يومية للنشاط والإشعارات بسعر مخفض لفترة محدودة.",
+        plan: "smart_watch"
+      },
+      {
+        id: 4,
+        name: "باقة دعم وترويج المتاجر",
+        category: "services",
+        catLabel: "خدمات وباقات",
+        badge: "عرض خاص",
+        price: 1.5,
+        oldPrice: 2.0,
+        desc: "باقة خدمات رقمية مصممة لدعم وإبراز العروض والمنتجات.",
+        plan: "promo_pack"
+      }
     ];
 
+    var activeCategory = "all";
     var cart = [];
     var currentUser = null;
 
@@ -174,37 +499,34 @@
       }
     }
 
-    function showStatus(msg) {
+    function showStatus(text) {
       var box = document.getElementById("status-box");
       if (box) {
-        box.textContent = msg;
+        box.textContent = text;
       }
     }
 
-    function updateEnvLabel() {
-      var el = document.getElementById("env-label");
-      if (el) {
-        el.textContent = USE_SANDBOX ? "الوضع: Testnet (Sandbox)" : "الوضع: Mainnet";
+    function refreshHeaderLabels() {
+      var modeSub = document.getElementById("mode-sub");
+      var userChip = document.getElementById("user-chip");
+      if (modeSub) {
+        modeSub.textContent = (USE_SANDBOX ? "الوضع: Testnet (Sandbox)" : "الوضع: Mainnet") + " • عروض وخصومات فورية";
+      }
+      if (userChip) {
+        userChip.textContent = currentUser && currentUser.username
+          ? "الحساب: @" + currentUser.username
+          : "الحساب: غير مسجل دخول";
       }
     }
 
-    function updateUserLabel() {
-      var el = document.getElementById("user-label");
-      if (el) {
-        el.textContent = currentUser && currentUser.username
-          ? "المستخدم: @" + currentUser.username
-          : "المستخدم: غير مسجل دخول";
-      }
-    }
-
-    function initPiSdk() {
-      updateEnvLabel();
+    function initPi() {
+      refreshHeaderLabels();
       try {
         if (window.Pi && typeof window.Pi.init === "function") {
           window.Pi.init({ version: "2.0", sandbox: USE_SANDBOX });
-          showStatus("تم تهيئة Pi.init بنجاح (" + (USE_SANDBOX ? "Testnet" : "Mainnet") + ").");
+          showStatus("تم تهيئة Pi SDK بنجاح (" + (USE_SANDBOX ? "Testnet" : "Mainnet") + ").");
         } else {
-          showStatus("تنبيه: window.Pi غير متاح حالياً. تأكد من فتح الرابط داخل Pi Browser.");
+          showStatus("تنبيه: window.Pi غير متاح حالياً. افتح الرابط من داخل Pi Browser.");
         }
       } catch (e) {
         showStatus("خطأ أثناء Pi.init: " + formatErr(e));
@@ -215,29 +537,62 @@
       showStatus(
         "فحص Pi SDK:\n" +
         "- الرابط: " + window.location.href + "\n" +
-        "- وضع الشبكة: " + (USE_SANDBOX ? "Testnet (Sandbox)" : "Mainnet") + "\n" +
-        "- مسار الاعتماد: " + APPROVE_URL + "\n" +
-        "- مسار الإتمام: " + COMPLETE_URL + "\n" +
+        "- الوضع: " + (USE_SANDBOX ? "Testnet (Sandbox)" : "Mainnet") + "\n" +
+        "- مسارات السيرفر: " + APPROVE_URL + " / " + COMPLETE_URL + "\n" +
         "- window.Pi: " + Boolean(window.Pi) + "\n" +
         "- Pi.authenticate: " + Boolean(window.Pi && typeof window.Pi.authenticate === "function") + "\n" +
         "- Pi.createPayment: " + Boolean(window.Pi && typeof window.Pi.createPayment === "function")
       );
     }
 
+    function filterCategory(cat) {
+      activeCategory = cat;
+      var ids = ["all", "offers", "electronics", "services"];
+      for (var i = 0; i < ids.length; i++) {
+        var btn = document.getElementById("tab-" + ids[i]);
+        if (btn) {
+          if (ids[i] === cat) {
+            btn.className = "btn-dark tab-btn active";
+          } else {
+            btn.className = "btn-dark tab-btn";
+          }
+        }
+      }
+      renderProducts();
+    }
+
     function renderProducts() {
       var grid = document.getElementById("products-grid");
       var html = "";
+
       for (var i = 0; i < products.length; i++) {
         var p = products[i];
+        if (activeCategory !== "all" && p.category !== activeCategory) {
+          continue;
+        }
         html +=
           '<div class="card">' +
-            "<h3>" + p.name + "</h3>" +
-            "<p>" + p.desc + "</p>" +
-            '<div class="price">' + p.price.toFixed(2) + " Pi</div>" +
-            '<button type="button" onclick="addToCart(' + p.id + ')">إضافة للسلة</button> ' +
-            '<button type="button" class="secondary" onclick="buyNow(' + p.id + ')">شراء الآن</button>' +
+            "<div>" +
+              '<div class="badge-row">' +
+                '<span class="discount-pill">' + p.badge + "</span>" +
+                '<span class="cat-text">' + p.catLabel + "</span>" +
+              "</div>" +
+              "<h3>" + p.name + "</h3>" +
+              "<p>" + p.desc + "</p>" +
+            "</div>" +
+            "<div>" +
+              '<div class="price-box">' +
+                '<span class="price-now">' + p.price.toFixed(2) + " Pi</span>" +
+                '<span class="price-old">' + p.oldPrice.toFixed(2) + " Pi</span>" +
+              "</div>" +
+              '<div class="btn-row" style="margin-top:10px;">' +
+                '<button type="button" class="btn-dark" onclick="addToCart(' + p.id + ')">إضافة للسلة</button>' +
+                '<button type="button" class="btn-gold" onclick="quickBuyById(' + p.id + ')">شراء الآن</button>' +
+              "</div>" +
+            "</div>" +
           "</div>";
       }
+
       grid.innerHTML = html;
     }
 
@@ -259,81 +614,73 @@
     }
 
     function renderCart() {
-      var countEl = document.getElementById("cart-count");
-      var totalEl = document.getElementById("cart-total");
-      var summaryEl = document.getElementById("cart-summary");
       var total = 0;
+      var saved = 0;
       var parts = [];
 
       for (var i = 0; i < cart.length; i++) {
         total += cart[i].price;
+        saved += Math.max(0, cart[i].oldPrice - cart[i].price);
         parts.push(cart[i].name + " (" + cart[i].price.toFixed(2) + " Pi)");
       }
 
-      countEl.textContent = String(cart.length);
-      totalEl.textContent = total.toFixed(2);
-      summaryEl.textContent = cart.length === 0 ? "السلة فارغة." : parts.join(" ، ");
+      document.getElementById("cart-count").textContent = String(cart.length);
+      document.getElementById("cart-total").textContent = total.toFixed(2);
+      document.getElementById("stat-count").textContent = String(cart.length);
+      document.getElementById("stat-total").textContent = total.toFixed(2) + " Pi";
+      document.getElementById("saved-total").textContent = saved.toFixed(2) + " Pi";
+      document.getElementById("cart-list").textContent =
+        cart.length === 0 ? "السلة فارغة حالياً." : parts.join(" ، ");
     }
 
-    function sendJson(url, payload, callback) {
+    function postJson(url, data, cb) {
       fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(data)
       })
         .then(function (res) {
-          return res.text().then(function (rawText) {
-            var parsed = null;
-            try {
-              parsed = JSON.parse(rawText);
-            } catch (e) {
-              parsed = null;
-            }
-            return {
-              ok: res.ok,
-              status: res.status,
-              rawText: rawText,
-              parsed: parsed
-            };
+          return res.text().then(function (txt) {
+            return { ok: res.ok, status: res.status, text: txt };
           });
         })
         .then(function (result) {
-          callback(null, result);
+          cb(null, result);
         })
         .catch(function (err) {
-          callback(err, null);
+          cb(err, null);
         });
     }
 
-    function onIncompletePaymentFound(payment) {
+    function onIncompletePayment(payment) {
       var pid = payment && payment.identifier ? payment.identifier : "";
       var txid = payment && payment.transaction && payment.transaction.txid ? payment.transaction.txid : "";
-      showStatus("تم العثور على دفعة سابقة غير مكتملة: " + pid + " — جاري فحص الإتمام...");
+      showStatus("تم العثور على دفعة سابقة غير مكتملة: " + pid + " — جاري الإتمام...");
       if (pid && txid) {
-        sendJson(COMPLETE_URL, {
+        postJson(COMPLETE_URL, {
           paymentId: pid,
           txid: txid,
           username: currentUser ? currentUser.username : null
         }, function (err, res) {
           if (err) {
-            showStatus("خطأ أثناء إكمال الدفعة السابقة في " + COMPLETE_URL + ": " + formatErr(err));
+            showStatus("خطأ أثناء إكمال الدفعة السابقة: " + formatErr(err));
             return;
           }
-          showStatus("رد إكمال الدفعة السابقة (" + res.status + "): " + res.rawText);
+          showStatus("رد إكمال الدفعة السابقة (" + res.status + "): " + res.text);
         });
       }
     }
 
-    function authenticateUser() {
+    function authPi() {
       return new Promise(function (resolve, reject) {
         if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-          reject(new Error("Pi.authenticate غير متاح. افتح الرابط من داخل Pi Browser."));
+          reject(new Error("Pi.authenticate غير متاح. افتح الصفحة من داخل Pi Browser."));
           return;
         }
-        window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound)
+        window.Pi.authenticate(["username", "payments"], onIncompletePayment)
           .then(function (auth) {
             currentUser = auth && auth.user ? auth.user : null;
-            updateUserLabel();
+            refreshHeaderLabels();
             resolve(auth);
           })
           .catch(function (err) {
@@ -344,7 +691,7 @@
 
     function loginWithPi() {
       showStatus("جاري تسجيل الدخول عبر Pi...");
-      authenticateUser()
+      authPi()
         .then(function (auth) {
           var uname = auth && auth.user && auth.user.username ? auth.user.username : "مستخدم";
           showStatus("تم تسجيل الدخول بنجاح بحساب @" + uname);
@@ -354,7 +701,7 @@
         });
     }
 
-    function buyNow(id) {
+    function quickBuyById(id) {
       cart = [];
       for (var i = 0; i < products.length; i++) {
         if (products[i].id === id) {
@@ -368,10 +715,10 @@
 
     function checkoutWithPi() {
       var total = 0;
-      var planName = "standard";
+      var plan = "standard";
       for (var i = 0; i < cart.length; i++) {
         total += cart[i].price;
-        planName = cart[i].plan || planName;
+        plan = cart[i].plan || plan;
       }
 
       if (total <= 0) {
@@ -380,65 +727,65 @@
       }
 
       if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        showStatus("خطأ: Pi.createPayment غير متاح. تأكد من فتح الصفحة داخل Pi Browser.");
+        showStatus("خطأ: Pi.createPayment غير متاح. افتح الرابط من داخل Pi Browser.");
         return;
       }
 
-      showStatus("جاري التحقق من الحساب وبدء الدفع بقيمة " + total.toFixed(2) + " Pi...");
+      showStatus("جاري تجهيز الدفع بقيمة " + total.toFixed(2) + " Pi...");
 
-      authenticateUser()
+      authPi()
         .then(function () {
-          var username = currentUser && currentUser.username ? currentUser.username : null;
+          var uname = currentUser && currentUser.username ? currentUser.username : null;
           window.Pi.createPayment(
             {
               amount: total,
               memo: "Omran Pi Market Order (" + total.toFixed(2) + " Pi)",
               metadata: {
                 store: "Omran Pi Market",
-                plan: planName,
-                username: username,
+                plan: plan,
+                username: uname,
                 sandbox: USE_SANDBOX
               }
             },
             {
               onReadyForServerApproval: function (paymentId) {
-                showStatus("جاري إرسال طلب الاعتماد إلى " + APPROVE_URL + " ... paymentId: " + paymentId);
-                sendJson(APPROVE_URL, { paymentId: paymentId }, function (err, res) {
+                showStatus("جاري اعتماد الدفعة عبر " + APPROVE_URL + " ... paymentId: " + paymentId);
+                postJson(APPROVE_URL, { paymentId: paymentId }, function (err, res) {
                   if (err) {
-                    showStatus("خطأ شبكة عند استدعاء " + APPROVE_URL + ": " + formatErr(err));
+                    showStatus("خطأ شبكة في " + APPROVE_URL + ": " + formatErr(err));
                     return;
                   }
                   if (!res.ok) {
-                    showStatus("فشل " + APPROVE_URL + " (كود " + res.status + "): " + res.rawText);
+                    showStatus("فشل " + APPROVE_URL + " (" + res.status + "): " + res.text);
                     return;
                   }
-                  showStatus("تم الاعتماد من السيرفر (" + APPROVE_URL + " - " + res.status + "): " + res.rawText);
+                  showStatus("تم الاعتماد من السيرفر (" + APPROVE_URL + " - " + res.status + "): " + res.text);
                 });
               },
               onReadyForServerCompletion: function (paymentId, txid) {
-                showStatus("جاري إرسال طلب الإتمام إلى " + COMPLETE_URL + " ... txid: " + txid);
-                sendJson(COMPLETE_URL, {
+                showStatus("جاري إتمام الدفعة عبر " + COMPLETE_URL + " ... txid: " + txid);
+                postJson(COMPLETE_URL, {
                   paymentId: paymentId,
                   txid: txid,
                   amount: total,
-                  plan: planName,
-                  username: username
+                  plan: plan,
+                  username: uname
                 }, function (err, res) {
                   if (err) {
-                    showStatus("خطأ شبكة عند استدعاء " + COMPLETE_URL + ": " + formatErr(err));
+                    showStatus("خطأ شبكة في " + COMPLETE_URL + ": " + formatErr(err));
                     return;
                   }
                   if (!res.ok) {
-                    showStatus("فشل " + COMPLETE_URL + " (كود " + res.status + "): " + res.rawText);
+                    showStatus("فشل " + COMPLETE_URL + " (" + res.status + "): " + res.text);
                     return;
                   }
                   cart = [];
                   renderCart();
-                  showStatus("اكتملت المعاملة بنجاح (" + COMPLETE_URL + " - " + res.status + "): " + res.rawText);
+                  showStatus("اكتملت المعاملة بنجاح (" + COMPLETE_URL + " - " + res.status + "): " + res.text);
                 });
               },
               onCancel: function (paymentId) {
-                showStatus("تم إلغاء عملية الدفع بواسطة المستخدم. paymentId: " + (paymentId || "غير متوفر"));
+                showStatus("تم إلغاء الدفع. paymentId: " + (paymentId || "غير متوفر"));
               },
               onError: function (error) {
                 showStatus("خطأ من Pi.createPayment: " + formatErr(error));
@@ -453,7 +800,7 @@
 
     renderProducts();
     renderCart();
-    initPiSdk();
+    initPi();
   </script>
 </body>
 </html>
