@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Omran Pi Market | اشتري ووفّر مع عمران باي ماركت</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
       --bg-dark: #0f0a1f;
@@ -17,6 +18,7 @@
       --muted: #c4b5fd;
       --border: rgba(167, 139, 250, 0.22);
       --success: #10b981;
+      --danger: #f87171;
     }
 
     * {
@@ -34,7 +36,6 @@
       overflow-x: hidden;
     }
 
-    /* شريط الإعلانات والتوفير المتحرك */
     .ticker-wrap {
       background: linear-gradient(90deg, #5b21b6, #7c3aed, #b45309, #7c3aed);
       background-size: 260% 100%;
@@ -123,7 +124,6 @@
     .logo-title {
       font-size: 1.2rem;
       font-weight: 900;
-      letter-spacing: 0.2px;
     }
 
     .logo-sub {
@@ -145,15 +145,21 @@
       padding: 10px 16px;
       font-size: 0.9rem;
       font-weight: 800;
-      transition: transform 0.16s ease, filter 0.18s ease, background-color 0.18s ease;
+      transition: transform 0.16s ease, filter 0.18s ease, opacity 0.18s ease;
     }
 
-    button:hover {
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button:hover:not(:disabled) {
       transform: translateY(-2px);
       filter: brightness(1.06);
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.98);
     }
 
@@ -175,7 +181,6 @@
       border: 1px solid var(--border);
     }
 
-    /* القسم الترويجي الرئيسي */
     .hero {
       margin-top: 24px;
       background: linear-gradient(145deg, rgba(124, 58, 237, 0.22), rgba(25, 17, 48, 0.95));
@@ -183,8 +188,6 @@
       border-radius: 22px;
       padding: 28px 22px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
     }
 
     .hero-tag {
@@ -250,9 +253,15 @@
       color: #f3e8ff;
       font-size: 0.9rem;
       display: none;
+      word-break: break-word;
     }
 
-    /* التصفية */
+    .status-toast.error {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
     .section-head {
       display: flex;
       flex-wrap: wrap;
@@ -287,7 +296,6 @@
       border-color: var(--primary-bright);
     }
 
-    /* شبكة المنتجات */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
@@ -382,7 +390,6 @@
       font-size: 0.86rem;
     }
 
-    /* السلة والطلب */
     .cart-box {
       margin-top: 30px;
       background: var(--bg-card);
@@ -439,16 +446,9 @@
     footer a:hover {
       text-decoration: underline;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ticker-track, .hero-tag, .btn-gold {
-        animation: none;
-      }
-    }
   </style>
 </head>
 <body>
-  <!-- شريط إعلاني متحرك للتوفير والعروض -->
   <div class="ticker-wrap" aria-label="شريط العروض والتوفير">
     <div class="ticker-track">
       <span>🔥 اشتري ووفّر مع Omran Pi Market — عروض حصرية وخصومات فورية</span>
@@ -466,12 +466,12 @@
         <div class="logo-badge">π</div>
         <div>
           <div class="logo-title">Omran Pi Market</div>
-          <div class="logo-sub">عمران باي ماركت • اشتري ووفّر</div>
+          <div class="logo-sub" id="network-badge">عمران باي ماركت • وضع Testnet (Sandbox)</div>
         </div>
       </div>
 
       <div class="nav-actions">
-        <button type="button" class="btn-pi" onclick="loginWithPi()">π الدخول بـ Pi</button>
+        <button type="button" class="btn-pi" id="login-btn" onclick="loginWithPi()">π الدخول بـ Pi</button>
         <button type="button" class="btn-gold" onclick="scrollToShop()">اشتري ووفّر</button>
         <button type="button" class="btn-ghost" onclick="scrollToCart()">
           السلة (<span id="cart-count">0</span>)
@@ -485,10 +485,10 @@
       <div class="hero-tag">✨ إعلان التوفير الذكي • اشتري ووفّر أكثر</div>
       <h1>عروض قوية و<span>توفير حقيقي</span> في <span>Omran Pi Market</span></h1>
       <p>
-        اختر منتجاتك وخدماتك المفضلة بأسعار تنافسية، واستفد من عروض التوفير الفوري وتجربة الشراء بعملة Pi داخل متصفح Pi.
+        اختر منتجاتك وخدماتك المفضلة بأسعار تنافسية، واستفد من عروض التوفير الفوري وتجربة الدفع بعملة Pi عبر /api/approve و/api/complete.
       </p>
       <div class="hero-cta">
-        <button type="button" class="btn-gold" onclick="buyFeaturedOffer()">π شراء بعملة Pi الآن</button>
+        <button type="button" class="btn-gold" id="hero-buy-btn" onclick="buyFeaturedOffer()">π شراء بعملة Pi الآن</button>
         <button type="button" class="btn-pi" onclick="loginWithPi()">تسجيل الدخول بـ Pi</button>
         <button type="button" class="btn-ghost" onclick="scrollToShop()">استكشف العروض</button>
       </div>
@@ -524,7 +524,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-ghost" onclick="clearCart()">تفريغ السلة</button>
-          <button type="button" class="btn-gold" onclick="checkoutWithPi()">π إتمام الشراء بـ Pi</button>
+          <button type="button" class="btn-gold" id="checkout-btn" onclick="checkoutWithPi()">π إتمام الشراء بـ Pi</button>
         </div>
       </div>
       <div id="cart-toast" class="status-toast"></div>
@@ -542,65 +542,68 @@
   </footer>
 
   <script>
+    // غيّر USE_SANDBOX إلى false بعد موافقة محفظة Mainnet للتحويل للشبكة الحقيقية
+    const USE_SANDBOX = true;
+
     const items = [
       {
         id: 1,
         name: "باقة التوفير الذهبية",
         category: "عروض التوفير",
-        oldPrice: 20,
-        price: 14,
-        saveNote: "وفّر 6 Pi",
-        desc: "عرض توفير مميز يجمع بين الجودة والسعر المخفّض للعملاء السريعين."
+        oldPrice: 2.0,
+        price: 1.0,
+        saveNote: "وفّر 1 Pi",
+        desc: "عرض توفير مميز لتجربة الدفع السريع والآمن عبر شبكة Pi."
       },
       {
         id: 2,
         name: "سماعة لاسلكية عالية الوضوح",
         category: "إلكترونيات",
-        oldPrice: 15,
-        price: 11,
-        saveNote: "وفّر 4 Pi",
+        oldPrice: 3.0,
+        price: 2.0,
+        saveNote: "وفّر 1 Pi",
         desc: "صوت نقي وبطارية عملية للمكالمات والاستماع اليومي."
       },
       {
         id: 3,
         name: "ساعة ذكية للمتابعة والنشاط",
         category: "إلكترونيات",
-        oldPrice: 30,
-        price: 22,
-        saveNote: "وفّر 8 Pi",
+        oldPrice: 5.0,
+        price: 3.5,
+        saveNote: "وفّر 1.5 Pi",
         desc: "تنبيهات فورية وتصميم أنيق مناسب للاستخدام اليومي."
       },
       {
         id: 4,
         name: "مصباح إضاءة موفر للطاقة",
         category: "منزل وخدمات",
-        oldPrice: 10,
-        price: 7,
-        saveNote: "وفّر 3 Pi",
+        oldPrice: 2.0,
+        price: 1.0,
+        saveNote: "وفّر 1 Pi",
         desc: "إضاءة مريحة للعين واستهلاك اقتصادي للطاقة."
       },
       {
         id: 5,
         name: "عرض باقة المتجر والخدمات",
         category: "عروض التوفير",
-        oldPrice: 18,
-        price: 12,
-        saveNote: "وفّر 6 Pi",
+        oldPrice: 4.0,
+        price: 2.5,
+        saveNote: "وفّر 1.5 Pi",
         desc: "تجهيز وعرض احترافي للمنتجات والصفحات التعريفية."
       },
       {
         id: 6,
         name: "منظم ومستلزمات منزلية عملية",
         category: "منزل وخدمات",
-        oldPrice: 9,
-        price: 6.5,
-        saveNote: "وفّر 2.5 Pi",
+        oldPrice: 1.5,
+        price: 1.0,
+        saveNote: "وفّر 0.5 Pi",
         desc: "تنظيم عملي ومرتب للمساحات اليومية بأسعار اقتصادية."
       }
     ];
 
     const rotatingOffers = [
-      "عرض خاص: وفّر حتى 8 Pi على العروض المختارة اليوم",
+      "عرض خاص: اختبر الدفع بـ Testnet الآن ثم انتقل إلى Mainnet بسهولة",
       "اشتري ووفّر: أسعار مخفّضة وتجربة سريعة داخل Pi Browser",
       "عروض متجددة: اختر باقتك وأتمم طلبك بعملة Pi بكل سهولة"
     ];
@@ -610,6 +613,19 @@
     let totalSaved = 0;
     let piUser = null;
     let offerIdx = 0;
+    let isPaying = false;
+
+    function initPiSDK() {
+      const badge = document.getElementById("network-badge");
+      if (badge) {
+        badge.textContent = USE_SANDBOX
+          ? "عمران باي ماركت • وضع Testnet (Sandbox)"
+          : "عمران باي ماركت • وضع Mainnet الحقيقي";
+      }
+      if (window.Pi && typeof window.Pi.init === "function") {
+        window.Pi.init({ version: "2.0", sandbox: USE_SANDBOX });
+      }
+    }
 
     setInterval(() => {
       offerIdx = (offerIdx + 1) % rotatingOffers.length;
@@ -617,35 +633,87 @@
       if (el) el.textContent = rotatingOffers[offerIdx];
     }, 3500);
 
-    function showToast(id, msg) {
+    function showToast(id, msg, isError = false) {
       const box = document.getElementById(id);
+      if (!box) return;
       box.style.display = "block";
+      box.classList.toggle("error", Boolean(isError));
       box.textContent = msg;
     }
 
-    function loginWithPi() {
-      const isPiEnv = /PiBrowser/i.test(navigator.userAgent || "");
-      if (window.Pi && typeof window.Pi.authenticate === "function") {
-        window.Pi.authenticate(["username", "payments"], (payment) => {
-          showToast("action-toast", "تم رصد دفعة سابقة قيد المعالجة: " + (payment?.identifier || ""));
-        })
-          .then((auth) => {
-            piUser = auth?.user?.username || "مستخدم Pi";
-            showToast("action-toast", "تم تسجيل الدخول بـ Pi بنجاح أهلاً بك يا " + piUser);
-          })
-          .catch(() => {
-            piUser = isPiEnv ? "مستخدم Pi Browser" : "زائر المتجر";
-            showToast("action-toast", "تم تفعيل وضع الدخول في Omran Pi Market (" + piUser + ").");
-          });
-      } else {
-        piUser = isPiEnv ? "مستخدم Pi Browser" : "زائر المتجر";
-        showToast(
-          "action-toast",
-          isPiEnv
-            ? "تم تأكيد الدخول من داخل Pi Browser جاهز للتصفح والشراء بعملة Pi."
-            : "تم تفعيل الدخول؛ افتح الصفحة من داخل Pi Browser لتجربة الدفع المباشر بعملة Pi."
-        );
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        data = null;
       }
+      if (!res.ok) {
+        const errMsg = (data && (data.error || data.message)) || `فشل الطلب (${res.status}) إلى ${url}`;
+        throw new Error(errMsg);
+      }
+      return data;
+    }
+
+    function onIncompletePaymentFound(payment) {
+      const paymentId = payment && payment.identifier;
+      const txid = payment && payment.transaction && payment.transaction.txid;
+      showToast(
+        "action-toast",
+        `تم رصد معاملة سابقة غير مكتملة (${paymentId || "بدون معرف"})، جاري إتمامها عبر الخادم...`
+      );
+      if (!paymentId) return;
+      postJson("/api/complete", { paymentId, txid })
+        .then(() => {
+          showToast("action-toast", `تم إكمال المعاملة السابقة (${paymentId}) بنجاح.`);
+        })
+        .catch((err) => {
+          showToast("action-toast", `تعذر إكمال المعاملة السابقة تلقائياً: ${err.message}`, true);
+        });
+    }
+
+    function authenticatePi(forcePrompt = false) {
+      return new Promise((resolve, reject) => {
+        if (!window.Pi || typeof window.Pi.authenticate !== "function") {
+          reject(new Error("مكتبة Pi SDK غير متاحة. افتح الرابط من داخل Pi Browser."));
+          return;
+        }
+        window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound)
+          .then((auth) => {
+            piUser = (auth && auth.user && auth.user.username) || "مستخدم Pi";
+            const loginBtn = document.getElementById("login-btn");
+            if (loginBtn) loginBtn.textContent = `π ${piUser}`;
+            if (forcePrompt) {
+              showToast("action-toast", `تم تسجيل الدخول بـ Pi بنجاح: ${piUser}`);
+            }
+            resolve(auth);
+          })
+          .catch((err) => {
+            reject(new Error((err && err.message) || "تم إلغاء أو رفض تسجيل الدخول بـ Pi."));
+          });
+      });
+    }
+
+    function loginWithPi() {
+      authenticatePi(true).catch((err) => {
+        showToast("action-toast", err.message, true);
+      });
+    }
+
+    function setPayButtonsDisabled(disabled) {
+      isPaying = disabled;
+      const checkoutBtn = document.getElementById("checkout-btn");
+      const heroBuyBtn = document.getElementById("hero-buy-btn");
+      if (checkoutBtn) checkoutBtn.disabled = disabled;
+      if (heroBuyBtn) heroBuyBtn.disabled = disabled;
+      document.querySelectorAll(".buy-now-btn").forEach((btn) => {
+        btn.disabled = disabled;
+      });
     }
 
     function renderGrid() {
@@ -665,78 +733,4 @@
               <p>${item.desc}</p>
             </div>
             <div>
-              <div class="price-box">
-                <span>السعر بـ Pi</span>
-                <div>
-                  <span class="old-price">${item.oldPrice.toFixed(2)} Pi</span>
-                  <span class="new-price">${item.price.toFixed(2)} Pi</span>
-                </div>
-              </div>
-              <div class="card-btns">
-                <button type="button" class="btn-gold" onclick="buyNow(${item.id})">π شراء بعملة Pi</button>
-                <button type="button" class="btn-pi" onclick="addItem(${item.id})">إضافة للسلة</button>
-              </div>
-            </div>
-          </article>
-        `
-        )
-        .join("");
-    }
-
-    function filterItems(cat, btn) {
-      activeCat = cat;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      renderGrid();
-    }
-
-    function addItem(id) {
-      const found = items.find((i) => i.id === id);
-      if (!found) return;
-      const existing = cart.find((c) => c.id === id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ ...found, qty: 1 });
-      }
-      totalSaved += Math.max(0, found.oldPrice - found.price);
-      updateSavedDisplay();
-      renderCart();
-      showToast("cart-toast", `تمت إضافة "${found.name}" إلى السلة وتوفير ${Math.max(0, found.oldPrice - found.price).toFixed(2)} Pi.`);
-    }
-
-    function buyNow(id) {
-      addItem(id);
-      checkoutWithPi();
-    }
-
-    function buyFeaturedOffer() {
-      buyNow(1);
-    }
-
-    function removeItem(id) {
-      const target = cart.find((c) => c.id === id);
-      if (target) {
-        totalSaved = Math.max(0, totalSaved - Math.max(0, target.oldPrice - target.price) * target.qty);
-      }
-      cart = cart.filter((c) => c.id !== id);
-      updateSavedDisplay();
-      renderCart();
-    }
-
-    function clearCart() {
-      cart = [];
-      totalSaved = 0;
-      updateSavedDisplay();
-      renderCart();
-      document.getElementById("cart-toast").style.display = "none";
-    }
-
-    function updateSavedDisplay() {
-      document.getElementById("saved-counter").textContent = `${totalSaved.toFixed(2)} Pi`;
-    }
-
-    function renderCart() {
-      const ul = document.getElementById("cart-list");
-      const countEl = document.getElementById("cart-count");
-      const totalEl = document.getElement
+   
