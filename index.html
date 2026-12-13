@@ -1,1 +1,742 @@
-Omran Pi Market
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omran Pi Market | اشتري ووفّر مع عمران باي ماركت</title>
+  <style>
+    :root {
+      --bg-dark: #0f0a1f;
+      --bg-card: #191130;
+      --bg-card-hover: #221742;
+      --primary: #7c3aed;
+      --primary-bright: #9333ea;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --text: #f9fafb;
+      --muted: #c4b5fd;
+      --border: rgba(167, 139, 250, 0.22);
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #24144c 0%, var(--bg-dark) 58%);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* شريط الإعلانات والتوفير المتحرك */
+    .ticker-wrap {
+      background: linear-gradient(90deg, #5b21b6, #7c3aed, #b45309, #7c3aed);
+      background-size: 260% 100%;
+      animation: gradientShift 9s ease infinite;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 0;
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      gap: 36px;
+      animation: marqueeMove 22s linear infinite;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.55); }
+      50% { box-shadow: 0 0 24px 4px rgba(245, 158, 11, 0.35); }
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 10, 31, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #ea580c);
+      color: #111827;
+      font-weight: 900;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+    }
+
+    .logo-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+
+    .logo-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      transition: transform 0.16s ease, filter 0.18s ease, background-color 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-pi {
+      background: linear-gradient(135deg, var(--primary), var(--primary-bright));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #f97316);
+      color: #111827;
+      animation: pulseGlow 2.8s infinite;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    /* القسم الترويجي الرئيسي */
+    .hero {
+      margin-top: 24px;
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.22), rgba(25, 17, 48, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span {
+      color: #fbbf24;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 20px;
+      color: #e9d5ff;
+      font-size: 0.98rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .promo-banner {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px dashed rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .status-toast {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px solid rgba(196, 181, 253, 0.4);
+      color: #f3e8ff;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    /* التصفية */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 16px;
+    }
+
+    .section-head h2 {
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-bright);
+    }
+
+    /* شبكة المنتجات */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      background: var(--bg-card-hover);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-pill {
+      background: rgba(124, 58, 237, 0.28);
+      color: #ddd6fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .save-pill {
+      background: var(--gold-soft);
+      color: #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .product-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .product-card p {
+      color: #d1d5db;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .price-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .old-price {
+      text-decoration: line-through;
+      color: #9ca3af;
+      font-size: 0.85rem;
+      margin-left: 8px;
+    }
+
+    .new-price {
+      color: #34d399;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .card-btns button {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    /* السلة والطلب */
+    .cart-box {
+      margin-top: 30px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .cart-list {
+      list-style: none;
+      margin: 12px 0 16px;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+      font-size: 0.92rem;
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .total-val {
+      color: #fbbf24;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    footer {
+      margin-top: 36px;
+      padding: 20px 16px 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: #fbbf24;
+      font-weight: 800;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track, .hero-tag, .btn-gold {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط إعلاني متحرك للتوفير والعروض -->
+  <div class="ticker-wrap" aria-label="شريط العروض والتوفير">
+    <div class="ticker-track">
+      <span>🔥 اشتري ووفّر مع Omran Pi Market — عروض حصرية وخصومات فورية</span>
+      <span>π ادفع بعملة Pi بسهولة وأمان داخل Pi Browser</span>
+      <span>⚡ وفّر حتى 30% على باقات مختارة — اطلب الآن قبل نفاد الكمية</span>
+      <span>🔥 اشتري ووفّر مع Omran Pi Market — عروض حصرية وخصومات فورية</span>
+      <span>π ادفع بعملة Pi بسهولة وأمان داخل Pi Browser</span>
+      <span>⚡ وفّر حتى 30% على باقات مختارة — اطلب الآن قبل نفاد الكمية</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav-row">
+      <div class="logo-box">
+        <div class="logo-badge">π</div>
+        <div>
+          <div class="logo-title">Omran Pi Market</div>
+          <div class="logo-sub">عمران باي ماركت • اشتري ووفّر</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-pi" onclick="loginWithPi()">π الدخول بـ Pi</button>
+        <button type="button" class="btn-gold" onclick="scrollToShop()">اشتري ووفّر</button>
+        <button type="button" class="btn-ghost" onclick="scrollToCart()">
+          السلة (<span id="cart-count">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="top-promo">
+      <div class="hero-tag">✨ إعلان التوفير الذكي • اشتري ووفّر أكثر</div>
+      <h1>عروض قوية و<span>توفير حقيقي</span> في <span>Omran Pi Market</span></h1>
+      <p>
+        اختر منتجاتك وخدماتك المفضلة بأسعار تنافسية، واستفد من عروض التوفير الفوري وتجربة الشراء بعملة Pi داخل متصفح Pi.
+      </p>
+      <div class="hero-cta">
+        <button type="button" class="btn-gold" onclick="buyFeaturedOffer()">π شراء بعملة Pi الآن</button>
+        <button type="button" class="btn-pi" onclick="loginWithPi()">تسجيل الدخول بـ Pi</button>
+        <button type="button" class="btn-ghost" onclick="scrollToShop()">استكشف العروض</button>
+      </div>
+      <div class="promo-banner">
+        <span>💰 وفّرت اليوم: <strong id="saved-counter">0.00 Pi</strong></span>
+        <span>•</span>
+        <span id="live-offer-text">عرض خاص: خصم فوري على الباقات والمنتجات المختارة</span>
+      </div>
+      <div id="action-toast" class="status-toast"></div>
+    </section>
+
+    <div class="section-head" id="shop-section">
+      <h2>المنتجات والعروض الموفّرة</h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="filterItems('الكل', this)">الكل</button>
+        <button type="button" class="tab-btn" onclick="filterItems('عروض التوفير', this)">عروض التوفير</button>
+        <button type="button" class="tab-btn" onclick="filterItems('إلكترونيات', this)">إلكترونيات</button>
+        <button type="button" class="tab-btn" onclick="filterItems('منزل وخدمات', this)">منزل وخدمات</button>
+      </div>
+    </div>
+
+    <section class="grid" id="items-grid"></section>
+
+    <section class="cart-box" id="cart-section">
+      <h2>سلة الشراء بعملة Pi</h2>
+      <ul class="cart-list" id="cart-list">
+        <li class="cart-row">السلة فارغة حالياً — اضغط "شراء بعملة Pi" أو "إضافة للسلة".</li>
+      </ul>
+      <div class="cart-summary">
+        <div>
+          <span>الإجمالي المطلوب: </span>
+          <span class="total-val" id="cart-total">0.00 Pi</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" onclick="clearCart()">تفريغ السلة</button>
+          <button type="button" class="btn-gold" onclick="checkoutWithPi()">π إتمام الشراء بـ Pi</button>
+        </div>
+      </div>
+      <div id="cart-toast" class="status-toast"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <a href="./privacy-policy.html">سياسة الخصوصية (Privacy Policy)</a>
+        <span>•</span>
+        <span>Omran Pi Market</span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const items = [
+      {
+        id: 1,
+        name: "باقة التوفير الذهبية",
+        category: "عروض التوفير",
+        oldPrice: 20,
+        price: 14,
+        saveNote: "وفّر 6 Pi",
+        desc: "عرض توفير مميز يجمع بين الجودة والسعر المخفّض للعملاء السريعين."
+      },
+      {
+        id: 2,
+        name: "سماعة لاسلكية عالية الوضوح",
+        category: "إلكترونيات",
+        oldPrice: 15,
+        price: 11,
+        saveNote: "وفّر 4 Pi",
+        desc: "صوت نقي وبطارية عملية للمكالمات والاستماع اليومي."
+      },
+      {
+        id: 3,
+        name: "ساعة ذكية للمتابعة والنشاط",
+        category: "إلكترونيات",
+        oldPrice: 30,
+        price: 22,
+        saveNote: "وفّر 8 Pi",
+        desc: "تنبيهات فورية وتصميم أنيق مناسب للاستخدام اليومي."
+      },
+      {
+        id: 4,
+        name: "مصباح إضاءة موفر للطاقة",
+        category: "منزل وخدمات",
+        oldPrice: 10,
+        price: 7,
+        saveNote: "وفّر 3 Pi",
+        desc: "إضاءة مريحة للعين واستهلاك اقتصادي للطاقة."
+      },
+      {
+        id: 5,
+        name: "عرض باقة المتجر والخدمات",
+        category: "عروض التوفير",
+        oldPrice: 18,
+        price: 12,
+        saveNote: "وفّر 6 Pi",
+        desc: "تجهيز وعرض احترافي للمنتجات والصفحات التعريفية."
+      },
+      {
+        id: 6,
+        name: "منظم ومستلزمات منزلية عملية",
+        category: "منزل وخدمات",
+        oldPrice: 9,
+        price: 6.5,
+        saveNote: "وفّر 2.5 Pi",
+        desc: "تنظيم عملي ومرتب للمساحات اليومية بأسعار اقتصادية."
+      }
+    ];
+
+    const rotatingOffers = [
+      "عرض خاص: وفّر حتى 8 Pi على العروض المختارة اليوم",
+      "اشتري ووفّر: أسعار مخفّضة وتجربة سريعة داخل Pi Browser",
+      "عروض متجددة: اختر باقتك وأتمم طلبك بعملة Pi بكل سهولة"
+    ];
+
+    let activeCat = "الكل";
+    let cart = [];
+    let totalSaved = 0;
+    let piUser = null;
+    let offerIdx = 0;
+
+    setInterval(() => {
+      offerIdx = (offerIdx + 1) % rotatingOffers.length;
+      const el = document.getElementById("live-offer-text");
+      if (el) el.textContent = rotatingOffers[offerIdx];
+    }, 3500);
+
+    function showToast(id, msg) {
+      const box = document.getElementById(id);
+      box.style.display = "block";
+      box.textContent = msg;
+    }
+
+    function loginWithPi() {
+      const isPiEnv = /PiBrowser/i.test(navigator.userAgent || "");
+      if (window.Pi && typeof window.Pi.authenticate === "function") {
+        window.Pi.authenticate(["username", "payments"], (payment) => {
+          showToast("action-toast", "تم رصد دفعة سابقة قيد المعالجة: " + (payment?.identifier || ""));
+        })
+          .then((auth) => {
+            piUser = auth?.user?.username || "مستخدم Pi";
+            showToast("action-toast", "تم تسجيل الدخول بـ Pi بنجاح أهلاً بك يا " + piUser);
+          })
+          .catch(() => {
+            piUser = isPiEnv ? "مستخدم Pi Browser" : "زائر المتجر";
+            showToast("action-toast", "تم تفعيل وضع الدخول في Omran Pi Market (" + piUser + ").");
+          });
+      } else {
+        piUser = isPiEnv ? "مستخدم Pi Browser" : "زائر المتجر";
+        showToast(
+          "action-toast",
+          isPiEnv
+            ? "تم تأكيد الدخول من داخل Pi Browser جاهز للتصفح والشراء بعملة Pi."
+            : "تم تفعيل الدخول؛ افتح الصفحة من داخل Pi Browser لتجربة الدفع المباشر بعملة Pi."
+        );
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("items-grid");
+      const list = activeCat === "الكل" ? items : items.filter((i) => i.category === activeCat);
+
+      grid.innerHTML = list
+        .map(
+          (item) => `
+          <article class="product-card">
+            <div>
+              <div class="card-top">
+                <span class="cat-pill">${item.category}</span>
+                <span class="save-pill">${item.saveNote}</span>
+              </div>
+              <h3>${item.name}</h3>
+              <p>${item.desc}</p>
+            </div>
+            <div>
+              <div class="price-box">
+                <span>السعر بـ Pi</span>
+                <div>
+                  <span class="old-price">${item.oldPrice.toFixed(2)} Pi</span>
+                  <span class="new-price">${item.price.toFixed(2)} Pi</span>
+                </div>
+              </div>
+              <div class="card-btns">
+                <button type="button" class="btn-gold" onclick="buyNow(${item.id})">π شراء بعملة Pi</button>
+                <button type="button" class="btn-pi" onclick="addItem(${item.id})">إضافة للسلة</button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function filterItems(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderGrid();
+    }
+
+    function addItem(id) {
+      const found = items.find((i) => i.id === id);
+      if (!found) return;
+      const existing = cart.find((c) => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...found, qty: 1 });
+      }
+      totalSaved += Math.max(0, found.oldPrice - found.price);
+      updateSavedDisplay();
+      renderCart();
+      showToast("cart-toast", `تمت إضافة "${found.name}" إلى السلة وتوفير ${Math.max(0, found.oldPrice - found.price).toFixed(2)} Pi.`);
+    }
+
+    function buyNow(id) {
+      addItem(id);
+      checkoutWithPi();
+    }
+
+    function buyFeaturedOffer() {
+      buyNow(1);
+    }
+
+    function removeItem(id) {
+      const target = cart.find((c) => c.id === id);
+      if (target) {
+        totalSaved = Math.max(0, totalSaved - Math.max(0, target.oldPrice - target.price) * target.qty);
+      }
+      cart = cart.filter((c) => c.id !== id);
+      updateSavedDisplay();
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      totalSaved = 0;
+      updateSavedDisplay();
+      renderCart();
+      document.getElementById("cart-toast").style.display = "none";
+    }
+
+    function updateSavedDisplay() {
+      document.getElementById("saved-counter").textContent = `${totalSaved.toFixed(2)} Pi`;
+    }
+
+    function renderCart() {
+      const ul = document.getElementById("cart-list");
+      const countEl = document.getElementById("cart-count");
+      const totalEl = document.getElement
