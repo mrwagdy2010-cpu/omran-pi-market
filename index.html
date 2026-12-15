@@ -677,7 +677,7 @@
           reject(new Error("Pi.authenticate غير متاح. افتح الصفحة من داخل Pi Browser."));
           return;
         }
-        window.Pi.authenticate(["username", "payments"], onIncompletePayment)
+        window.Pi.authenticate(["username", "payments"], "wallet_address"], onIncompletePayment)
           .then(function (auth) {
             currentUser = auth && auth.user ? auth.user : null;
             refreshHeaderLabels();
