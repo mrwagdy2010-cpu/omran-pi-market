@@ -802,5 +802,76 @@
     renderCart();
     initPi();
   </script>
+<!-- لوحة إظهار UID وإرسال تحويل App-to-User على Testnet -->
+<div id="a2u-test-box" style="max-width:1020px;margin:16px auto;padding:16px;border:1px solid #8b5cf6;border-radius:14px;background:#1d1336;color:#ffffff;font-family:Tahoma,Arial,sans-serif;">
+  <h3 style="margin:0 0 10px;font-size:16px;color:#f59e0b;">إدارة UID وإرسال App-to-User (Testnet)</h3>
+  <div style="margin-bottom:10px;font-size:13.5px;">
+    <strong>UID الحساب الحالي:</strong>
+    <span id="current-pi-uid" style="user-select:all;color:#34d399;font-weight:bold;">اضغط "دخول Pi" لإظهار UID</span>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <input
+      id="a2u-target-uid"
+      type="text"
+      placeholder="أدخل uid المستلم هنا"
+      style="flex:1;min-width:210px;padding:9px 12px;border-radius:10px;border:1px solid #472f7d;background:#110b20;color:#ffffff;"
+    />
+    <button
+      id="btn-send-a2u"
+      type="button"
+      style="padding:9px 16px;border-radius:10px;border:0;background:#7c3aed;color:#ffffff;font-weight:bold;cursor:pointer;"
+    >
+      إرسال A2U
+    </button>
+  </div>
+  <pre id="a2u-result" style="margin:0;padding:10px;border-radius:10px;background:#110b20;color:#d6ccf2;font-size:12.5px;white-space:pre-wrap;word-break:break-word;">النتيجة ستظهر هنا...</pre>
+</div>
+
+<script>
+  // إظهار uid تلقائياً عند نجاح تسجيل الدخول عبر Pi SDK
+  function setAuthenticatedPiUser(authResult) {
+    const uid = authResult && authResult.user ? authResult.user.uid : '';
+    const uidEl = document.getElementById('current-pi-uid');
+    const inputEl = document.getElementById('a2u-target-uid');
+    if (uid) {
+      if (uidEl) uidEl.textContent = uid;
+      if (inputEl && !inputEl.value) inputEl.value = uid;
+    }
+  }
+
+  // التقاط بيانات المستخدم من أي استجابة تسجيل دخول في الصفحة تلقائياً
+  (function hookPiAuthenticateForUid() {
+    if (!window.Pi || typeof window.Pi.authenticate !== 'function') return;
+    const origAuth = window.Pi.authenticate.bind(window.Pi);
+    window.Pi.authenticate = function (scopes, onIncompletePaymentFound) {
+      return origAuth(scopes, onIncompletePaymentFound).then(function (authData) {
+        setAuthenticatedPiUser(authData);
+        return authData;
+      });
+    };
+  })();
+
+  // إرسال طلب A2U إلى /api/a2u-payout
+  document.getElementById('btn-send-a2u')?.addEventListener('click', async function () {
+    const uid = (document.getElementById('a2u-target-uid')?.value || '').trim();
+    const resBox = document.getElementById('a2u-result');
+    if (!uid) {
+      if (resBox) resBox.textContent = 'من فضلك أدخل uid المستلم أولاً.';
+      return;
+    }
+    if (resBox) resBox.textContent = 'جاري إرسال طلب A2U...';
+    try {
+      const response = await fetch('/api/a2u-payout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: uid, amount: 0.01, memo: 'Omran Pi Market Testnet A2U' }),
+      });
+      const data = await response.json();
+      if (resBox) resBox.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      if (resBox) resBox.textContent = 'خطأ أثناء الإرسال: ' + err.message;
+    }
+  });
+</script>
 </body>
 </html>
