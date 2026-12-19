@@ -9,7 +9,6 @@ module.exports = async (req, res) => {
     });
   }
 
-  // Read and normalize recovery token
   const expected = String(
     process.env.A2U_RECOVERY_TOKEN || ""
   ).trim();
@@ -77,9 +76,14 @@ module.exports = async (req, res) => {
       count: payments.length,
       payments: payments.map((p) => ({
         payment_id: p.identifier,
+        user_uid: p.user_uid,
         amount: p.amount,
         memo: p.memo,
         network: p.network,
+        direction: p.direction,
+        from_address: p.from_address,
+        to_address: p.to_address,
+        created_at: p.created_at,
         metadata: p.metadata,
         status: p.status,
         transaction: p.transaction
