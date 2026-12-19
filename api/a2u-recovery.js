@@ -9,8 +9,14 @@ module.exports = async (req, res) => {
     });
   }
 
-  const expected = process.env.A2U_RECOVERY_TOKEN;
-  const provided = req.headers["x-recovery-token"];
+  // Read and normalize recovery token
+  const expected = String(
+    process.env.A2U_RECOVERY_TOKEN || ""
+  ).trim();
+
+  const provided = String(
+    req.headers["x-recovery-token"] || ""
+  ).trim();
 
   if (!expected || !provided) {
     return res.status(401).json({
@@ -19,8 +25,8 @@ module.exports = async (req, res) => {
     });
   }
 
-  const a = Buffer.from(String(expected));
-  const b = Buffer.from(String(provided));
+  const a = Buffer.from(expected);
+  const b = Buffer.from(provided);
 
   if (
     a.length !== b.length ||
