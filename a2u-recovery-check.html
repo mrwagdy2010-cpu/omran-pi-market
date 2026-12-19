@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A2U Recovery Check</title>
+</head>
+<body style="font-family:Arial;padding:25px">
+  <h2>اختبار استعادة A2U</h2>
+  <p>أدخل رمز الحماية الذي أضفته في Vercel:</p>
+
+  <input
+    id="token"
+    type="password"
+    placeholder="Recovery Token"
+    style="width:100%;padding:12px;box-sizing:border-box"
+  >
+
+  <button
+    id="check"
+    style="padding:12px 20px;margin-top:12px"
+  >
+    فحص التحويلات المعلقة
+  </button>
+
+  <pre id="result"
+    style="white-space:pre-wrap;direction:ltr;text-align:left;margin-top:20px">
+  </pre>
+
+  <script>
+    document.getElementById("check").onclick = async () => {
+      const token = document.getElementById("token").value;
+      const result = document.getElementById("result");
+      const button = document.getElementById("check");
+
+      if (!token) {
+        result.textContent = "أدخل رمز الحماية أولاً";
+        return;
+      }
+
+      button.disabled = true;
+      result.textContent = "جارٍ فحص التحويلات...";
+
+      try {
+        const response = await fetch("/api/a2u-recovery", {
+          method: "POST",
+          headers: {
+            "x-recovery-token": token
+          }
+        });
+
+        const data = await response.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = "حدث خطأ في الاتصال: " + error.message;
+      }
+
+      button.disabled = false;
+    };
+  </script>
+</body>
+</html>
