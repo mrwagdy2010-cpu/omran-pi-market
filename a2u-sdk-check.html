@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فحص اتصال Pi SDK</title>
+</head>
+<body>
+  <h2>فحص اتصال Pi SDK</h2>
+  <p>أدخل رمز الحماية المحفوظ في Vercel:</p>
+
+  <input id="token" type="password" placeholder="رمز الحماية">
+  <button id="check" onclick="checkPayment()">فحص الطلب</button>
+
+  <pre id="result" style="white-space:pre-wrap;direction:ltr"></pre>
+
+  <script>
+    async function checkPayment() {
+      const token = document.getElementById("token").value.trim();
+      const result = document.getElementById("result");
+      const button = document.getElementById("check");
+
+      if (!token) {
+        result.textContent = "أدخل رمز الحماية أولاً";
+        return;
+      }
+
+      button.disabled = true;
+      result.textContent = "جارٍ الفحص...";
+
+      try {
+        const response = await fetch("/api/a2u-sdk-check", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-recovery-token": token
+          },
+          body: JSON.stringify({ check: true })
+        });
+
+        const data = await response.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = "حدث خطأ في الاتصال: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
