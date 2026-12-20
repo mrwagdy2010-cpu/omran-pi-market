@@ -5,49 +5,95 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>تنفيذ تحويل A2U - Testnet</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 15px;
+      line-height: 1.8;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin: 6px 0 14px;
+      direction: ltr;
+    }
+    button {
+      padding: 12px 20px;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      direction: ltr;
+      text-align: left;
+      background: #f2f2f2;
+      padding: 12px;
+    }
+  </style>
 </head>
 <body>
   <h2>تنفيذ تحويل A2U التجريبي</h2>
 
   <p>الشبكة: Pi Testnet</p>
   <p>المبلغ: 0.01 Pi</p>
-  <p>رقم الطلب: UZVbirdqWiLrh0lE5mgt2937hqDJ</p>
-  <p>المستلم: GB6YYH3WMYXU4C5EYRBX5EODJMYI2PELOZEABIAZ2ZSDTJ62Q7IHD5FL</p>
+
+  <label>رقم الطلب Payment ID:</label>
+  <input id="paymentId" value="KhFlh5ZZpPNnVOgIP">
+
+  <label>UID المستلم:</label>
+  <input id="userUid"
+    value="6e5bd04b-f56a-4c7a-8786-0168a985a919">
+
+  <label>عنوان محفظة المستلم:</label>
+  <input id="toAddress"
+    value="GBQ3WO7MG3N5VHGXHMNFHEYJ4ZI5KANTXILBIMANXDKRCDD7ATOPH7ZN">
 
   <hr>
 
   <label>رمز الحماية A2U_RECOVERY_TOKEN:</label>
-  <br>
-  <input id="token" type="password" autocomplete="off"
-    placeholder="أدخل رمز الحماية">
-
-  <br><br>
+  <input id="token" type="password"
+    autocomplete="off" placeholder="أدخل رمز الحماية">
 
   <button id="sendButton" onclick="sendPayment()">
     تنفيذ إرسال 0.01 Pi
   </button>
 
-  <pre id="result" style="white-space:pre-wrap;direction:ltr"></pre>
+  <pre id="result">جاهز للمراجعة. لم يتم إرسال أي تحويل.</pre>
 
   <script>
     async function sendPayment() {
       const token = document.getElementById("token").value.trim();
+      const paymentId = document.getElementById("paymentId").value.trim();
+      const userUid = document.getElementById("userUid").value.trim();
+      const toAddress = document.getElementById("toAddress").value.trim();
+
       const button = document.getElementById("sendButton");
       const result = document.getElementById("result");
 
-      if (!token) {
-        result.textContent = "أدخل رمز الحماية أولاً.";
+      if (!token || !paymentId || !userUid || !toAddress) {
+        result.textContent = "تأكد من إدخال جميع البيانات.";
         return;
       }
 
       const approved = confirm(
-        "هل توافق على إرسال 0.01 Pi من محفظة التطبيق إلى العنوان المعروض على Pi Testnet؟"
+        "هل توافق على إرسال 0.01 Pi على Pi Testnet؟\n\n" +
+        "Payment ID: " + paymentId +
+        "\nUID: " + userUid +
+        "\nعنوان المستلم: " + toAddress
       );
 
       if (!approved) return;
 
       button.disabled = true;
-      result.textContent = "جارٍ تنفيذ التحويل. لا تغلق الصفحة ولا تعاود المحاولة...";
+      result.textContent =
+        "جارٍ تنفيذ التحويل. لا تغلق الصفحة ولا تعاود المحاولة.";
 
       try {
         const response = await fetch("/api/a2u-submit", {
@@ -57,6 +103,9 @@
             "x-recovery-token": token
           },
           body: JSON.stringify({
+            payment_id: paymentId,
+            user_uid: userUid,
+            to_address: toAddress,
             confirm: "SEND_TESTNET_0_01"
           })
         });
@@ -66,7 +115,9 @@
 
       } catch (error) {
         result.textContent =
-          "تعذر تأكيد النتيجة. لا تعاود الإرسال قبل فحص حالة الطلب.";
+          "تعذر تأكيد النتيجة. افحص حالة الطلب قبل أي محاولة أخرى.";
+      } finally {
+        button.disabled = false;
       }
     }
   </script>
