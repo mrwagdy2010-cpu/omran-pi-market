@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص تحويلات A2U</title>
+<style>
+body {
+  margin: 0;
+  padding: 22px;
+  background: #171326;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 600px;
+  margin: 35px auto;
+  background: #241d38;
+  padding: 22px;
+  border-radius: 16px;
+}
+h2 { color: #e7bd62; }
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+input {
+  background: #fff;
+  color: #222;
+  border: 0;
+}
+button {
+  background: #d5a64b;
+  color: #171326;
+  border: 0;
+  font-weight: bold;
+}
+pre {
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #120f1d;
+  padding: 14px;
+  border-radius: 9px;
+  margin-top: 18px;
+}
+.note { color: #c9bfdc; line-height: 1.8; }
+</style>
+</head>
+<body>
+<main>
+  <h2>فحص تحويلات A2U المعلّقة</h2>
+  <p class="note">
+    أدخل رمز الفحص الموجود في إعدادات Vercel،
+    ثم اضغط فحص التحويلات.
+  </p>
+
+  <input
+    id="token"
+    type="password"
+    placeholder="رمز A2U_RECOVERY_TOKEN"
+    autocomplete="off"
+  >
+
+  <button id="check" onclick="checkPayments()">
+    فحص التحويلات المعلّقة
+  </button>
+
+  <pre id="result">في انتظار الفحص...</pre>
+</main>
+
+<script>
+async function checkPayments() {
+  const token = document.getElementById("token").value.trim();
+  const result = document.getElementById("result");
+  const button = document.getElementById("check");
+
+  if (!token) {
+    result.textContent = "من فضلك أدخل رمز الفحص.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جاري الفحص...";
+
+  try {
+    const response = await fetch("/api/a2u-pending", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({})
+    });
+
+    const data = await response.json();
+    result.textContent = JSON.stringify(data, null, 2);
+
+  } catch (error) {
+    result.textContent = "تعذر الاتصال: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "فحص التحويلات المعلّقة";
+  }
+}
+</script>
+</body>
+</html>
