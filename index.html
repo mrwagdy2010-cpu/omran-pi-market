@@ -852,26 +852,64 @@
   })();
 
   // إرسال طلب A2U إلى /api/a2u-payout
-  document.getElementById('btn-send-a2u')?.addEventListener('click', async function () {
-    const uid = (document.getElementById('a2u-target-uid')?.value || '').trim();
-    const resBox = document.getElementById('a2u-result');
-    if (!uid) {
-      if (resBox) resBox.textContent = 'من فضلك أدخل uid المستلم أولاً.';
-      return;
+document.getElementById("btn-send-a2u")?.addEventListener("click", async function () {
+  const button = this;
+  const uid = (document.getElementById("a2u-target-uid")?.value || "").trim();
+  const result = document.getElementById("a2u-result");
+
+  if (!uid) {
+    if (result) result.textContent = "أدخل UID المستلم أولاً.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جارٍ تسجيل الدخول...";
+
+  try {
+    const auth = await authPi();
+    const accessToken = auth?.accessToken;
+    const senderUid = auth?.user?.uid;
+
+    if (!senderUid || !accessToken) {
+      throw new Error("لم نحصل على جلسة Pi كاملة. أعد تسجيل الدخول.");
     }
-    if (resBox) resBox.textContent = 'جاري إرسال طلب A2U...';
-    try {
-      const response = await fetch('/api/a2u-payout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: uid, amount: 0.01, memo: 'Omran Pi Market Testnet A2U' }),
-      });
-      const data = await response.json();
-      if (resBox) resBox.textContent = JSON.stringify(data, null, 2);
-    } catch (err) {
-      if (resBox) resBox.textContent = 'خطأ أثناء الإرسال: ' + err.message;
+
+    if (uid === senderUid) {
+      throw new Error("لا يمكن إرسال التحويل إلى حسابك الحالي.");
     }
-  });
+
+    if (!/^[-a-f0-9]{30,50}$/i.test(uid)) {
+      throw new Error("راجع UID المستلم؛ الصيغة غير صحيحة.");
+    }
+
+    button.textContent = "جارٍ تنفيذ التحويل...";
+    if (result) result.textContent = "تم تسجيل الدخول. جارٍ إرسال طلب A2U إلى Testnet...";
+
+    const response = await fetch("/api/a2u-payout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({ uid: uid, amount: 0.01, memo: "Omran Pi Market Testnet A2U" })
+    });
+
+    const data = await response.json();
+    if (result) {
+      result.textContent = JSON.stringify(data, null, 2);
+
+      if (data.ok === true && data.stage === "completed_and_verified") {
+        result.textContent += "\n\n✓ تم التحويل والتحقق منه بنجاح.";
+      }
+    }
+
+  } catch (error) {
+    if (result) result.textContent = "لم يتم تنفيذ التحويل:\n" + (error.message || String(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "إرسال 0.01 Pi";
+  }
+});
 </script>
 </body>
 </html>
