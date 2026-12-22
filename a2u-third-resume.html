@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استكمال المعاملة الثالثة</title>
+<style>
+body {
+  background:#171326;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+main {
+  max-width:600px;
+  margin:35px auto;
+  background:#241d38;
+  padding:22px;
+  border-radius:16px;
+}
+h2 {color:#e7bd62}
+input,button {
+  box-sizing:border-box;
+  width:100%;
+  padding:14px;
+  margin-top:14px;
+  border-radius:9px;
+  font-size:16px;
+}
+input {background:white;color:#222;border:0}
+button {
+  background:#d5a64b;
+  color:#171326;
+  border:0;
+  font-weight:bold;
+}
+button:disabled {opacity:.5}
+pre {
+  direction:ltr;
+  text-align:left;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#120f1d;
+  padding:14px;
+  border-radius:9px;
+  margin-top:18px;
+}
+.note {color:#c9bfdc;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+<h2>استكمال المعاملة الثالثة</h2>
+<p class="note">
+رقم المعاملة: QrYz4gTfZJgPLRN1qe5CyWyu922u
+<br>
+المبلغ: 0.01 Pi Testnet
+<br>
+هذه الصفحة تستكمل المعاملة الموجودة فقط.
+</p>
+
+<input id="token" type="password"
+placeholder="أدخل رمز الفحص محليًا"
+autocomplete="off">
+
+<button id="run" onclick="resumePayment()">
+استكمال المعاملة الثالثة
+</button>
+
+<pre id="result">في انتظار التنفيذ...</pre>
+</main>
+
+<script>
+let started = false;
+
+async function resumePayment() {
+  if (started) return;
+
+  const token = document.getElementById("token").value.trim();
+  const result = document.getElementById("result");
+  const button = document.getElementById("run");
+
+  if (!token) {
+    result.textContent = "أدخل رمز الفحص أولًا.";
+    return;
+  }
+
+  if (!confirm("سيتم محاولة تنفيذ تحويل 0.01 Pi Testnet للمعاملة الثالثة الموجودة. هل توافق؟")) {
+    return;
+  }
+
+  started = true;
+  button.disabled = true;
+  button.textContent = "جاري استكمال المعاملة...";
+
+  result.textContent = "جاري الاتصال بـ Pi. لا تغلق الصفحة...";
+
+  try {
+    const response = await fetch("/api/a2u-third-resume", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({})
+    });
+
+    const data = await response.json();
+    result.textContent = JSON.stringify(data, null, 2);
+
+  } catch (error) {
+    result.textContent =
+      "تعذر معرفة نتيجة الطلب: " + error.message +
+      "\nلا تعاود الضغط قبل فحص حالة المعاملة.";
+  } finally {
+    button.textContent = "انتهى الطلب - افحص النتيجة";
+  }
+}
+</script>
+</body>
+</html>
