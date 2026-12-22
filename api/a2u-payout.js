@@ -6,6 +6,8 @@ const MEMO = "Omran Pi Market Testnet A2U";
 const FLOW = "a2u_testnet_verification";
 const SOURCE = "omran-pi-market-testnet";
 
+const TESTNET_HOST = "omran-pi-market-testnet.vercel.app";
+
 const APP_WALLET =
   "GAZQK7XWOY7SXKORIXICWF5X6NLODMJFJDNRECH7BVPPI4Z6ZVWJ7WIP";
 
@@ -16,6 +18,17 @@ export default async function handler(req, res) {
     return res.status(405).json({
       ok: false,
       error: "method_not_allowed"
+    });
+  }
+
+  // السماح بالتشغيل من رابط Testnet فقط
+  const host = String(req.headers.host || "").split(":")[0];
+
+  if (host !== TESTNET_HOST) {
+    return res.status(403).json({
+      ok: false,
+      error: "testnet_only",
+      message: "تحويلات A2U التجريبية متاحة من تطبيق Testnet فقط."
     });
   }
 
@@ -35,7 +48,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       ok: false,
       error: "missing_server_configuration",
-      message: "تأكد من إعداد PI_SECRET_KEY و PI_WALLET_PRIVATE_SEED و A2U_ADMIN_UID."
+      message: "تأكد من إعداد متغيرات السيرفر المطلوبة."
     });
   }
 
@@ -53,6 +66,7 @@ export default async function handler(req, res) {
   }
 
   let body = {};
+
   try {
     body = typeof req.body === "string"
       ? JSON.parse(req.body || "{}")
@@ -66,28 +80,21 @@ export default async function handler(req, res) {
 
   const uid = typeof body.uid === "string" ? body.uid.trim() : "";
 
-  if (!uid) {
+  if (!uid || !/^[-a-f0-9]{30,50}$/i.test(uid)) {
     return res.status(400).json({
       ok: false,
-      error: "missing_uid",
-      message: "أدخل UID المستلم."
-    });
-  }
-
-  if (uid === adminUid) {
-    return res.status(400).json({
-      ok: false,
-      error: "self_payment_not_allowed",
-      message: "لا يمكن إرسال التحويل إلى حساب صاحب المتجر نفسه."
+      error: "invalid_uid",
+      message: "راجع UID المستلم."
     });
   }
 
   inFlight = true;
+
   let paymentId = null;
   let txid = null;
 
   try {
-    // التحقق من هوية صاحب المتجر عن طريق جلسة Pi
+    // التحقق من هوية صاحب المتجر
     const meResponse = await fetch("https://api.minepi.com/v2/me", {
       headers: {
         Authorization: `Bearer ${accessToken}`
@@ -114,7 +121,7 @@ export default async function handler(req, res) {
 
     const pi = new PiNetwork(apiKey, walletSeed);
 
-    // فحص أي معاملة معلقة قبل إنشاء معاملة جديدة
+    // فحص المعاملات المعلقة قبل إنشاء معاملة جديدة
     const incomplete = await pi.getIncompleteServerPayments();
     const pendingPayments = Array.isArray(incomplete) ? incomplete : [];
 
@@ -122,7 +129,7 @@ export default async function handler(req, res) {
       return res.status(409).json({
         ok: false,
         error: "multiple_pending_payments",
-        message: "توجد أكثر من معاملة معلقة. يجب مراجعتها قبل أي تحويل جديد."
+        message: "توجد أكثر من معاملة معلقة. يجب مراجعتها أولًا."
       });
     }
 
@@ -135,13 +142,13 @@ export default async function handler(req, res) {
           error: "pending_payment_exists",
           payment_id: pending.identifier,
           pending_uid: pending.user_uid,
-          message: "توجد معاملة معلقة لمستلم سابق. أدخل UID هذا المستلم لاستكمالها أولًا."
+          message: "توجد معاملة معلقة لمستلم سابق. استكملها أولًا."
         });
       }
 
       paymentId = pending.identifier;
     } else {
-      // إنشاء تحويل جديد باستخدام UID مباشرة
+      // إنشاء تحويل جديد، ويسمح الآن باستخدام UID صاحب المتجر
       paymentId = await pi.createPayment({
         amount: AMOUNT,
         memo: MEMO,
@@ -164,7 +171,7 @@ export default async function handler(req, res) {
 
     let payment = await pi.getPayment(paymentId);
 
-    // التأكد من أن الطلب يخص التحويل الصحيح وعلى Testnet
+    // التحقق من بيانات التحويل وشبكة Testnet
     const valid =
       payment.identifier === paymentId &&
       String(payment.user_uid || "").trim() === uid &&
@@ -202,14 +209,12 @@ export default async function handler(req, res) {
       });
     }
 
-    // لا نعيد إرسال معاملة لها TXID بالفعل
     txid = payment.transaction?.txid || null;
 
     if (!txid) {
       try {
         txid = await pi.submitPayment(paymentId);
       } catch (submitError) {
-        // قد يكون الإرسال تم رغم حدوث خطأ في الاستجابة
         payment = await pi.getPayment(paymentId);
         txid = payment.transaction?.txid || null;
 
@@ -218,17 +223,16 @@ export default async function handler(req, res) {
             ok: false,
             stage: "submission_uncertain",
             payment_id: paymentId,
-            message: "نتيجة الإرسال غير مؤكدة. لا تضغط إرسال مرة أخرى؛ يجب فحص حالة المعاملة."
+            message: "نتيجة الإرسال غير مؤكدة. افحص حالة المعاملة قبل المحاولة مجددًا."
           });
         }
       }
     }
 
-    // إكمال التحويل
     try {
       await pi.completePayment(paymentId, txid);
     } catch (completeError) {
-      // نعيد الفحص بدل تكرار إرسال التحويل
+      // نعيد فحص حالة المعاملة بدل تكرار الإرسال
     }
 
     const finalPayment = await pi.getPayment(paymentId);
