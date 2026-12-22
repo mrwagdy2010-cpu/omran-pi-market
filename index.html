@@ -852,6 +852,7 @@
   })();
 
   // إرسال طلب A2U إلى /api/a2u-payout
+
 document.getElementById("btn-send-a2u")?.addEventListener("click", async function () {
   const button = this;
   const uid = (document.getElementById("a2u-target-uid")?.value || "").trim();
@@ -874,10 +875,6 @@ document.getElementById("btn-send-a2u")?.addEventListener("click", async functio
       throw new Error("لم نحصل على جلسة Pi كاملة. أعد تسجيل الدخول.");
     }
 
-    if (uid === senderUid) {
-      throw new Error("لا يمكن إرسال التحويل إلى حسابك الحالي.");
-    }
-
     if (!/^[-a-f0-9]{30,50}$/i.test(uid)) {
       throw new Error("راجع UID المستلم؛ الصيغة غير صحيحة.");
     }
@@ -891,10 +888,15 @@ document.getElementById("btn-send-a2u")?.addEventListener("click", async functio
         "Content-Type": "application/json",
         "Authorization": "Bearer " + accessToken
       },
-      body: JSON.stringify({ uid: uid, amount: 0.01, memo: "Omran Pi Market Testnet A2U" })
+      body: JSON.stringify({
+        uid: uid,
+        amount: 0.01,
+        memo: "Omran Pi Market Testnet A2U"
+      })
     });
 
     const data = await response.json();
+
     if (result) {
       result.textContent = JSON.stringify(data, null, 2);
 
@@ -904,12 +906,15 @@ document.getElementById("btn-send-a2u")?.addEventListener("click", async functio
     }
 
   } catch (error) {
-    if (result) result.textContent = "لم يتم تنفيذ التحويل:\n" + (error.message || String(error));
+    if (result) {
+      result.textContent = "لم يتم تنفيذ التحويل:\n" + (error.message || String(error));
+    }
   } finally {
     button.disabled = false;
     button.textContent = "إرسال 0.01 Pi";
   }
 });
+
 </script>
 </body>
 </html>
