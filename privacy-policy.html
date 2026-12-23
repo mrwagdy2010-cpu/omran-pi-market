@@ -1,69 +1,264 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy - Omran Pi Market</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy and سياسة الخصوصية - Omran Pi Market">
+  <title>Privacy Policy | Omran Pi Market</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      line-height: 1.7;
-      max-width: 800px;
-      margin: 40px auto;
-      padding: 0 20px;
-      color: #222;
-      background-color: #fafafa;
+      margin: 0;
+      background: #101010;
+      color: #eee;
+      font-family: Arial, Tahoma, sans-serif;
+      line-height: 1.9;
     }
-    .card {
-      background: #fff;
-      padding: 28px;
-      border-radius: 10px;
-      border: 1px solid #e5e5e5;
+
+    .container {
+      width: min(900px, 92%);
+      margin: 35px auto;
+      padding: 30px;
+      background: #191919;
+      border: 1px solid #9d792e;
+      border-radius: 16px;
+      box-shadow: 0 8px 35px #0008;
     }
+
+    header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #806326;
+    }
+
     h1 {
-      margin-top: 0;
-      color: #4b2c82;
+      color: #d9b45b;
+      margin: 0;
+      font-size: 30px;
     }
+
+    .brand {
+      color: #fff;
+      font-size: 17px;
+      margin-top: 5px;
+    }
+
+    .subtitle {
+      color: #bbb;
+      font-size: 14px;
+    }
+
+    .language-switch {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 25px 0;
+    }
+
+    button {
+      padding: 10px 25px;
+      border: 1px solid #c5a04b;
+      border-radius: 8px;
+      background: transparent;
+      color: #d9b45b;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button.active,
+    button:hover {
+      background: #c5a04b;
+      color: #111;
+    }
+
     h2 {
-      color: #333;
-      margin-top: 24px;
+      color: #d9b45b;
+      font-size: 20px;
+      margin-top: 25px;
+    }
+
+    p {
+      color: #ddd;
+      font-size: 15px;
+    }
+
+    .updated {
+      color: #aaa;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    footer {
+      text-align: center;
+      border-top: 1px solid #55451f;
+      margin-top: 30px;
+      padding-top: 20px;
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    a {
+      color: #d9b45b;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px 16px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>Privacy Policy - Omran Pi Market</h1>
-    <p><strong>Last Updated:</strong> December 2026</p>
-    <p>
-      Welcome to <strong>Omran Pi Market</strong>. This Privacy Policy explains how we handle
-      information when you browse or use our marketplace application within the Pi ecosystem.
-    </p>
 
-    <h2>1. Information We Handle</h2>
-    <p>
-      When you interact with Omran Pi Market, we may process basic session or order details
-      necessary to display listings, manage requests, and process Pi Network transactions
-      initiated by you.
-    </p>
+  <main class="container">
 
-    <h2>2. Wallets and Secret Keys</h2>
-    <p>
-      We never ask for or store your private Secret Seed (<code>SA...</code>) or passphrase.
-      All wallet approvals and payments are handled through official Pi Network interfaces and
-      your own wallet credentials.
-    </p>
+    <header>
+      <h1>Omran Pi Market</h1>
+      <div class="brand">Privacy Policy | سياسة الخصوصية</div>
+      <div class="subtitle">Shop &amp; order on Pi easily</div>
+    </header>
 
-    <h2>3. Data Sharing</h2>
-    <p>
-      We do not sell personal information to third parties. Transaction records on the Pi
-      blockchain are public by nature of blockchain technology.
-    </p>
+    <div class="language-switch">
+      <button id="arBtn" class="active" type="button"
+        onclick="setLanguage('ar')">العربية</button>
 
-    <h2>4. Contact</h2>
-    <p>
-      If you have questions about this Privacy Policy or your orders on Omran Pi Market, please
-      reach out through our official support channel inside the application.
-    </p>
-  </div>
+      <button id="enBtn" type="button"
+        onclick="setLanguage('en')">English</button>
+    </div>
+
+    <!-- Arabic -->
+    <section id="arabicContent">
+
+      <h2>مقدمة</h2>
+      <p>
+        أهلًا بك في متجر Omran Pi Market.
+        توضح سياسة الخصوصية هذه كيفية التعامل مع المعلومات
+        عند تصفحك أو استخدامك للمتجر داخل منظومة Pi Network.
+      </p>
+
+      <h2>١. المعلومات التي نتعامل معها</h2>
+      <p>
+        عند استخدام Omran Pi Market، قد تتم معالجة بعض بيانات
+        الجلسة أو تفاصيل الطلبات الأساسية اللازمة لعرض المنتجات
+        وإدارة الطلبات ومعالجة معاملات Pi Network التي تبدأها بنفسك.
+      </p>
+
+      <h2>٢. المحافظ والمفاتيح السرية</h2>
+      <p>
+        لا نطلب منك مطلقًا تقديم العبارة السرية لمحفظتك
+        (Secret Seed) أو كلمة المرور الخاصة بها، ولا نقوم بتخزينها.
+        تتم موافقات المحافظ والمدفوعات من خلال واجهات Pi Network
+        الرسمية وباستخدام بيانات اعتماد محفظتك الخاصة.
+      </p>
+
+      <h2>٣. مشاركة البيانات</h2>
+      <p>
+        لا نبيع المعلومات الشخصية لأطراف ثالثة.
+        كما أن سجلات المعاملات المسجلة على سلسلة كتل Pi
+        (Blockchain) تكون عامة بطبيعة تقنية البلوك تشين.
+      </p>
+
+      <h2>٤. التواصل والاستفسارات</h2>
+      <p>
+        إذا كانت لديك أي أسئلة حول سياسة الخصوصية أو طلباتك
+        في Omran Pi Market، يرجى التواصل معنا من خلال
+        قناة الدعم الرسمية المتاحة داخل التطبيق.
+      </p>
+
+      <p class="updated">آخر تحديث: ديسمبر ٢٠٢٦</p>
+
+    </section>
+
+    <!-- English -->
+    <section id="englishContent" hidden dir="ltr">
+
+      <h2>Introduction</h2>
+      <p>
+        Welcome to Omran Pi Market. This Privacy Policy explains
+        how we handle information when you browse or use our
+        marketplace application within the Pi ecosystem.
+      </p>
+
+      <h2>1. Information We Handle</h2>
+      <p>
+        When you interact with Omran Pi Market, we may process
+        basic session or order details necessary to display listings,
+        manage requests, and process Pi Network transactions
+        initiated by you.
+      </p>
+
+      <h2>2. Wallets and Secret Keys</h2>
+      <p>
+        We never ask for or store your private Secret Seed
+        or wallet passphrase. All wallet approvals and payments
+        are handled through official Pi Network interfaces and
+        your own wallet credentials.
+      </p>
+
+      <h2>3. Data Sharing</h2>
+      <p>
+        We do not sell personal information to third parties.
+        Transaction records on the Pi blockchain are public
+        by nature of blockchain technology.
+      </p>
+
+      <h2>4. Contact</h2>
+      <p>
+        If you have questions about this Privacy Policy or your
+        orders on Omran Pi Market, please reach out through
+        our official support channel inside the application.
+      </p>
+
+      <p class="updated">Last Updated: December 2026</p>
+
+    </section>
+
+    <footer>
+      <p>© 2026 Omran Pi Market. All rights reserved.</p>
+      <a href="/terms-of-service.html">
+        Terms of Service | شروط الاستخدام
+      </a>
+    </footer>
+
+  </main>
+
+  <script>
+    function setLanguage(language) {
+      const arabic = language === "ar";
+
+      document.getElementById("arabicContent").hidden = !arabic;
+      document.getElementById("englishContent").hidden = arabic;
+
+      document.documentElement.lang = language;
+      document.documentElement.dir = arabic ? "rtl" : "ltr";
+
+      document.getElementById("arBtn")
+        .classList.toggle("active", arabic);
+
+      document.getElementById("enBtn")
+        .classList.toggle("active", !arabic);
+    }
+  </script>
+
 </body>
 </html>
